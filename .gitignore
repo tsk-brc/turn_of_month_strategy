@@ -27,3 +27,4 @@ venv/
 
 # Pytest
 .pytest_cache/
+.venv-ci-test/
