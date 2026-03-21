@@ -1,5 +1,8 @@
 # Turn-of-Month Effect — 研究記録
 
+[![CI](https://github.com/tsk-brc/turn_of_month_strategy/actions/workflows/ci.yml/badge.svg)](https://github.com/tsk-brc/turn_of_month_strategy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **月末月初アノマリーを利用した低リスク戦略の定量検証**
 
 ---
@@ -211,3 +214,16 @@ python scripts/04_composite.py      # Phase 3 (最終成果物)
 ```
 
 Python ≥ 3.8, pandas ≥ 1.5, scipy ≥ 1.9, yfinance ≥ 0.2.18
+
+---
+
+## 注意事項
+
+- 本リポジトリは研究・教育目的のバックテスト記録です
+- 投資助言や売買推奨ではありません
+- 過去のパフォーマンスは将来の結果を保証しません
+- 実運用への適用は自己責任で行ってください
+
+## ライセンス
+
+MIT License — 詳細は [LICENSE](LICENSE) を参照してください。
