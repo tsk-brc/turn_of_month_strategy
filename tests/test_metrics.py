@@ -7,8 +7,6 @@ import pandas as pd
 import pytest
 
 from tom.evaluation.metrics import (
-    annualized_return,
-    calmar_ratio,
     hit_rate,
     max_drawdown,
     sharpe_ratio,
