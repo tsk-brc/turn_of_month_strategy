@@ -15,9 +15,9 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Target universe
 TICKERS: dict[str, str] = {
-    "SPY":    "S&P 500",
-    "QQQ":    "Nasdaq 100",
-    "IWM":    "Russell 2000",
+    "SPY": "S&P 500",
+    "QQQ": "Nasdaq 100",
+    "IWM": "Russell 2000",
     "1306.T": "TOPIX ETF",
 }
 

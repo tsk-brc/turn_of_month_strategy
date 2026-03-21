@@ -6,9 +6,7 @@ and TOM flag generation are correct.
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
-import pytest
 
 from tom.calendar.tom_window import (
     _month_end_business_days,
@@ -19,12 +17,14 @@ from tom.calendar.tom_window import (
 
 # ── Helper ────────────────────────────────────────────────────────────────────
 
+
 def _bdays(start: str, end: str) -> pd.DatetimeIndex:
     """Generate US business-day index (no holiday removal)."""
     return pd.bdate_range(start, end)
 
 
 # ── _month_end_business_days ─────────────────────────────────────────────────
+
 
 class TestMonthEndBusinessDays:
     def test_jan_2024(self):
@@ -42,7 +42,7 @@ class TestMonthEndBusinessDays:
         ends = _month_end_business_days(dates)
         assert pd.Timestamp("2024-01-31") in ends
         assert pd.Timestamp("2024-02-29") in ends
-        assert pd.Timestamp("2024-03-29") in ends   # Fri 29th (31st is Sun)
+        assert pd.Timestamp("2024-03-29") in ends  # Fri 29th (31st is Sun)
         assert pd.Timestamp("2024-04-30") in ends
 
     def test_weekend_month_end(self):
@@ -54,6 +54,7 @@ class TestMonthEndBusinessDays:
 
 # ── make_tom_flag ─────────────────────────────────────────────────────────────
 
+
 class TestMakeTomFlag:
     def test_base_window_jan_2024(self):
         """Base window: before=1, after=3 → BDM0 + BDM+1,+2,+3."""
@@ -61,41 +62,41 @@ class TestMakeTomFlag:
         flag = make_tom_flag(dates, before=1, after=3)
 
         # Jan 2024 month-end = 2024-01-31 (Wed)
-        assert flag[pd.Timestamp("2024-01-31")] == True     # BDM0
-        assert flag[pd.Timestamp("2024-02-01")] == True     # BDM+1
-        assert flag[pd.Timestamp("2024-02-02")] == True     # BDM+2
-        assert flag[pd.Timestamp("2024-02-05")] == True     # BDM+3 (Mon, skip weekend)
-        assert flag[pd.Timestamp("2024-02-06")] == False    # BDM+4
-        assert flag[pd.Timestamp("2024-01-30")] == False    # BDM−1
+        assert flag[pd.Timestamp("2024-01-31")]  # BDM0
+        assert flag[pd.Timestamp("2024-02-01")]  # BDM+1
+        assert flag[pd.Timestamp("2024-02-02")]  # BDM+2
+        assert flag[pd.Timestamp("2024-02-05")]  # BDM+3 (Mon, skip weekend)
+        assert not flag[pd.Timestamp("2024-02-06")]  # BDM+4
+        assert not flag[pd.Timestamp("2024-01-30")]  # BDM−1
 
     def test_before2_after3(self):
         """before=2: include BDM−1 and BDM0."""
         dates = _bdays("2024-01-02", "2024-02-15")
         flag = make_tom_flag(dates, before=2, after=3)
 
-        assert flag[pd.Timestamp("2024-01-30")] == True     # BDM−1
-        assert flag[pd.Timestamp("2024-01-31")] == True     # BDM0
-        assert flag[pd.Timestamp("2024-02-01")] == True     # BDM+1
-        assert flag[pd.Timestamp("2024-01-29")] == False    # BDM−2
+        assert flag[pd.Timestamp("2024-01-30")]  # BDM−1
+        assert flag[pd.Timestamp("2024-01-31")]  # BDM0
+        assert flag[pd.Timestamp("2024-02-01")]  # BDM+1
+        assert not flag[pd.Timestamp("2024-01-29")]  # BDM−2
 
     def test_narrow_window(self):
         """before=1, after=2 → 3 days."""
         dates = _bdays("2024-01-02", "2024-02-15")
         flag = make_tom_flag(dates, before=1, after=2)
 
-        assert flag[pd.Timestamp("2024-01-31")] == True
-        assert flag[pd.Timestamp("2024-02-01")] == True
-        assert flag[pd.Timestamp("2024-02-02")] == True
-        assert flag[pd.Timestamp("2024-02-05")] == False
+        assert flag[pd.Timestamp("2024-01-31")]
+        assert flag[pd.Timestamp("2024-02-01")]
+        assert flag[pd.Timestamp("2024-02-02")]
+        assert not flag[pd.Timestamp("2024-02-05")]
 
     def test_mid_month_days_are_false(self):
         """Days in the middle of a month should be False."""
         dates = _bdays("2024-01-02", "2024-03-29")
         flag = make_tom_flag(dates, before=1, after=3)
 
-        assert flag[pd.Timestamp("2024-01-15")] == False
-        assert flag[pd.Timestamp("2024-02-14")] == False
-        assert flag[pd.Timestamp("2024-03-15")] == False
+        assert not flag[pd.Timestamp("2024-01-15")]
+        assert not flag[pd.Timestamp("2024-02-14")]
+        assert not flag[pd.Timestamp("2024-03-15")]
 
     def test_count_per_month(self):
         """Base window should produce about 4 TOM days per month."""
@@ -110,14 +111,15 @@ class TestMakeTomFlag:
         flag = make_tom_flag(dates, before=1, after=3)
 
         # June 2023: last bday = June 30 (Fri)
-        assert flag[pd.Timestamp("2023-06-30")] == True
-        assert flag[pd.Timestamp("2023-07-03")] == True     # Mon after
+        assert flag[pd.Timestamp("2023-06-30")]
+        assert flag[pd.Timestamp("2023-07-03")]  # Mon after
         # Sep 2023: last bday = Sep 29 (Fri)
-        assert flag[pd.Timestamp("2023-09-29")] == True
-        assert flag[pd.Timestamp("2023-10-02")] == True     # Mon
+        assert flag[pd.Timestamp("2023-09-29")]
+        assert flag[pd.Timestamp("2023-10-02")]  # Mon
 
 
 # ── bdm_position ──────────────────────────────────────────────────────────────
+
 
 class TestBdmPosition:
     def test_month_end_is_zero(self):
@@ -148,17 +150,18 @@ class TestBdmPosition:
 
 # ── Edge cases ────────────────────────────────────────────────────────────────
 
+
 class TestEdgeCases:
     def test_single_month(self):
         dates = _bdays("2024-03-01", "2024-03-29")
         flag = make_tom_flag(dates, before=1, after=3)
-        assert flag[pd.Timestamp("2024-03-29")] == True
+        assert flag[pd.Timestamp("2024-03-29")]
 
     def test_empty_after(self):
         dates = _bdays("2024-01-02", "2024-02-15")
         flag = make_tom_flag(dates, before=1, after=0)
-        assert flag[pd.Timestamp("2024-01-31")] == True
-        assert flag[pd.Timestamp("2024-02-01")] == False
+        assert flag[pd.Timestamp("2024-01-31")]
+        assert not flag[pd.Timestamp("2024-02-01")]
 
     def test_holiday_gap(self):
         """If a holiday is missing from the index, offsets skip it correctly."""
@@ -166,8 +169,8 @@ class TestEdgeCases:
         dates = dates.drop(pd.Timestamp("2024-02-01"))
         flag = make_tom_flag(dates, before=1, after=3)
 
-        assert flag[pd.Timestamp("2024-01-31")] == True
+        assert flag[pd.Timestamp("2024-01-31")]
         # Feb 1 is missing → positional offsets shift
-        assert flag[pd.Timestamp("2024-02-02")] == True   # BDM+1
-        assert flag[pd.Timestamp("2024-02-05")] == True   # BDM+2
-        assert flag[pd.Timestamp("2024-02-06")] == True   # BDM+3
+        assert flag[pd.Timestamp("2024-02-02")]  # BDM+1
+        assert flag[pd.Timestamp("2024-02-05")]  # BDM+2
+        assert flag[pd.Timestamp("2024-02-06")]  # BDM+3
